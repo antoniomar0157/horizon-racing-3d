@@ -1,0 +1,1420 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Horizon Racing 3D</title>
+
+<style>
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    #mobileControls {
+    display: none;
+}
+}
+@media (max-width: 768px) {
+
+    #mobileControls {
+        display: flex;
+        position: absolute;
+        bottom: 25px;
+        left: 0;
+        width: 100%;
+        justify-content: space-between;
+        align-items: end;
+        padding: 0 18px;
+        z-index: 15;
+        pointer-events: none;
+    }
+
+    .steering,
+    .pedals {
+        display: flex;
+        gap: 12px;
+        pointer-events: auto;
+    }
+
+    #mobileControls button {
+        width: 65px;
+        height: 65px;
+        border-radius: 15px;
+        background: #071b2cdd;
+        border: 2px solid #29d98b;
+        color: white;
+        font-size: 25px;
+        touch-action: none;
+        user-select: none;
+    }
+
+    #mobileControls button:active {
+        background: #29d98b;
+        transform: scale(0.94);
+    }
+
+    #mobileControls small {
+        display: block;
+        font-size: 9px;
+    }
+
+    .hud {
+        top: 10px;
+        width: 96%;
+        gap: 5px;
+    }
+
+    .panel {
+        padding: 8px 3px;
+    }
+
+    .instructions {
+        display: none;
+    }
+
+    #soundBtn {
+        top: 85px;
+        right: 10px;
+    }
+}
+
+
+body {
+    background: #071b2c;
+    color: white;
+    font-family: Arial, sans-serif;
+    overflow: hidden;
+}
+
+#game {
+    width: 100vw;
+    height: 100vh;
+    display: block;
+}
+
+.hud {
+    position: absolute;
+    top: 18px;
+    left: 50%;
+    transform: translateX(-50%);
+    display: flex;
+    gap: 12px;
+    width: min(650px, 95%);
+    z-index: 5;
+}
+
+.panel {
+    flex: 1;
+    text-align: center;
+    background: #071b2cdd;
+    border: 1px solid #29d98b;
+    padding: 12px 5px;
+    border-radius: 12px;
+    backdrop-filter: blur(8px);
+}
+
+.panel span {
+    display: block;
+    color: #ffd447;
+    font-size: 23px;
+    font-weight: bold;
+    margin-top: 5px;
+}
+
+.panel small {
+    color: #b5c9d8;
+    font-size: 11px;
+}
+
+#overlay {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    background: #071b2caa;
+    z-index: 10;
+}
+
+.menu {
+    background: #102c43;
+    border: 2px solid #29d98b;
+    border-radius: 20px;
+    padding: 35px;
+    text-align: center;
+    width: min(420px, 90%);
+    box-shadow: 0 0 35px #29d98b44;
+}
+
+h1 {
+    color: #29d98b;
+    font-size: 34px;
+    margin-bottom: 10px;
+}
+
+.menu p {
+    color: #b5c9d8;
+    line-height: 1.6;
+    margin-bottom: 18px;
+}
+
+button {
+    background: #ff922e;
+    color: #102c43;
+    border: none;
+    padding: 14px 30px;
+    font-size: 17px;
+    font-weight: bold;
+    border-radius: 10px;
+    cursor: pointer;
+}
+
+button:hover {
+    background: #ffd447;
+}
+
+#soundBtn {
+    position: absolute;
+    top: 20px;
+    right: 20px;
+    z-index: 20;
+    padding: 10px 14px;
+    font-size: 12px;
+    border: 1px solid #29d98b;
+    background: #071b2cdd;
+    color: white;
+    border-radius: 9px;
+}
+
+#soundBtn:hover {
+    background: #173e50;
+}
+
+.instructions {
+    position: absolute;
+    bottom: 15px;
+    left: 50%;
+    transform: translateX(-50%);
+    background: #071b2cdd;
+    padding: 12px 20px;
+    border-radius: 12px;
+    text-align: center;
+    font-size: 13px;
+    color: white;
+    z-index: 5;
+    white-space: nowrap;
+}
+
+kbd {
+    background: #173e50;
+    padding: 5px 8px;
+    border-radius: 5px;
+    color: #29d98b;
+}
+
+@media(max-width: 500px) {
+    .panel span {
+        font-size: 17px;
+    }
+
+    .menu {
+        padding: 24px;
+    }
+
+    h1 {
+        font-size: 27px;
+    }
+
+    .instructions {
+        font-size: 10px;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<div id="game"></div>
+<button id="soundBtn" type="button" aria-label="Ativar ou desativar som">🔊 SOM: LIGADO</button>
+
+<div class="hud">
+
+    <div class="panel">
+        <small>VELOCIDADE</small>
+        <span id="speed">0 km/h</span>
+    </div>
+
+    <div class="panel">
+        <small>DISTÂNCIA</small>
+        <span id="distance">0 km</span>
+    </div>
+
+    <div class="panel">
+        <small>PONTOS</small>
+        <span id="score">0</span>
+    </div>
+
+</div>
+
+<div class="instructions">
+    <kbd>↑</kbd> Acelerar
+    <kbd>↓</kbd> Frear
+    <kbd>←</kbd> Esquerda
+    <kbd>→</kbd> Direita
+</div>
+
+<div id="overlay">
+
+    <div class="menu">
+
+        <h1>🏎️ HORIZON 3D</h1>
+
+        <p>
+            Prepare-se para uma experiência de corrida
+            tridimensional!
+            <br>
+            Desvie dos carros e conquiste a estrada.
+        </p>
+
+        <button id="startBtn">INICIAR CORRIDA</button>
+
+        <p style="margin-top:15px;font-size:12px">
+            Gráficos 3D • Corrida arcade • Alta velocidade
+        </p>
+
+    </div>
+
+</div>
+
+
+<!-- BIBLIOTECA 3D -->
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/0.160.0/three.min.js"></script>
+
+<script>
+
+// ======================================
+// CONFIGURAÇÃO DO CENÁRIO 3D
+// ======================================
+
+const container = document.getElementById("game");
+
+const scene = new THREE.Scene();
+
+scene.background = new THREE.Color(0x69c9f0);
+
+scene.fog = new THREE.Fog(0x69c9f0, 80, 280);
+
+const camera = new THREE.PerspectiveCamera(
+    65,
+    window.innerWidth / window.innerHeight,
+    0.1,
+    500
+);
+
+camera.position.set(0, 5, 11);
+
+const renderer = new THREE.WebGLRenderer({
+    antialias: true
+});
+
+renderer.setSize(window.innerWidth, window.innerHeight);
+
+renderer.setPixelRatio(
+    Math.min(window.devicePixelRatio, 2)
+);
+
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+
+renderer.outputColorSpace = THREE.SRGBColorSpace;
+
+container.appendChild(renderer.domElement);
+
+
+// ======================================
+// ILUMINAÇÃO
+// ======================================
+
+const ambient = new THREE.HemisphereLight(
+    0xffffff,
+    0x42704b,
+    2
+);
+
+scene.add(ambient);
+
+const sunlight = new THREE.DirectionalLight(
+    0xffffff,
+    2.2
+);
+
+sunlight.position.set(-40, 70, 30);
+
+sunlight.castShadow = true;
+
+sunlight.shadow.mapSize.set(2048, 2048);
+
+scene.add(sunlight);
+
+
+// ======================================
+// MATERIAIS
+// ======================================
+
+function material(color, roughness = 0.8) {
+
+    return new THREE.MeshStandardMaterial({
+        color,
+        roughness
+    });
+
+}
+
+const grassMat = material(0x36a85c);
+const roadMat = material(0x353c45);
+const whiteMat = material(0xffffff);
+const yellowMat = material(0xffd447);
+const orangeMat = material(0xff922e);
+const greenMat = material(0x29d98b);
+
+
+// ======================================
+// OBJETOS DO CENÁRIO
+// ======================================
+
+function createBox(
+    width,
+    height,
+    depth,
+    color,
+    x,
+    y,
+    z,
+    parent = scene
+) {
+
+    const mesh = new THREE.Mesh(
+        new THREE.BoxGeometry(width, height, depth),
+        material(color)
+    );
+
+    mesh.position.set(x, y, z);
+
+    mesh.castShadow = true;
+    mesh.receiveShadow = true;
+
+    parent.add(mesh);
+
+    return mesh;
+
+}
+
+
+// ======================================
+// GRAMA E ESTRADA
+// ======================================
+
+const ground = new THREE.Mesh(
+    new THREE.PlaneGeometry(500, 500),
+    grassMat
+);
+
+ground.rotation.x = -Math.PI / 2;
+ground.position.y = -0.12;
+ground.position.z = -100;
+
+ground.receiveShadow = true;
+
+scene.add(ground);
+
+
+// ESTRADA PRINCIPAL
+
+const road = new THREE.Mesh(
+    new THREE.PlaneGeometry(18, 500),
+    roadMat
+);
+
+road.rotation.x = -Math.PI / 2;
+road.position.y = 0;
+road.position.z = -100;
+
+road.receiveShadow = true;
+
+scene.add(road);
+
+
+// ACOSTAMENTOS
+
+createBox(0.7, 0.15, 500, 0xff922e, -9.3, 0, -100);
+createBox(0.7, 0.15, 500, 0xff922e, 9.3, 0, -100);
+
+
+// BORDAS BRANCAS
+
+createBox(0.15, 0.04, 500, 0xffffff, -8.8, 0.1, -100);
+createBox(0.15, 0.04, 500, 0xffffff, 8.8, 0.1, -100);
+
+
+// ======================================
+// FAIXAS DA ESTRADA
+// ======================================
+
+const laneMarkers = [];
+
+for (let i = 0; i < 35; i++) {
+
+    for (let lane = -1; lane <= 1; lane += 2) {
+
+        const marker = createBox(
+            0.12,
+            0.04,
+            5,
+            0xffffff,
+            lane * 3,
+            0.08,
+            -i * 14
+        );
+
+        laneMarkers.push(marker);
+
+    }
+
+}
+
+
+// ======================================
+// SOL
+// ======================================
+
+const sun = new THREE.Mesh(
+    new THREE.SphereGeometry(8, 32, 32),
+    new THREE.MeshBasicMaterial({
+        color: 0xffd447
+    })
+);
+
+sun.position.set(55, 45, -180);
+
+scene.add(sun);
+
+
+// ======================================
+// MONTANHAS
+// ======================================
+
+function createMountain(x, z, scale, color) {
+
+    const mountain = new THREE.Mesh(
+        new THREE.ConeGeometry(1, 1, 5),
+        material(color)
+    );
+
+    mountain.scale.set(
+        scale * 1.5,
+        scale * 2,
+        scale
+    );
+
+    mountain.position.set(
+        x,
+        scale,
+        z
+    );
+
+    mountain.rotation.y = Math.PI / 5;
+
+    scene.add(mountain);
+
+}
+
+for (let i = 0; i < 14; i++) {
+
+    createMountain(
+        -100 + i * 16,
+        -180 - Math.random() * 50,
+        18 + Math.random() * 15,
+        i % 2 ? 0x497e91 : 0x366f82
+    );
+
+}
+
+
+// ======================================
+// ÁRVORES
+// ======================================
+
+const scenery = [];
+
+function createTree(x, z) {
+
+    const tree = new THREE.Group();
+
+    const trunk = new THREE.Mesh(
+        new THREE.CylinderGeometry(0.25, 0.4, 3, 8),
+        material(0x80502c)
+    );
+
+    trunk.position.y = 1.5;
+
+    tree.add(trunk);
+
+    const leaves = new THREE.Mesh(
+        new THREE.ConeGeometry(2.2, 5, 8),
+        material(0x176b39)
+    );
+
+    leaves.position.y = 5;
+
+    tree.add(leaves);
+
+    const top = new THREE.Mesh(
+        new THREE.ConeGeometry(1.5, 3.5, 8),
+        material(0x29a85b)
+    );
+
+    top.position.y = 7;
+
+    tree.add(top);
+
+    tree.position.set(x, 0, z);
+
+    tree.traverse(obj => {
+        if (obj.isMesh) {
+            obj.castShadow = true;
+        }
+    });
+
+    scene.add(tree);
+
+    scenery.push(tree);
+
+}
+
+for (let i = 0; i < 35; i++) {
+
+    const z = -i * 13;
+
+    createTree(-15 - Math.random() * 12, z);
+    createTree(15 + Math.random() * 12, z);
+
+}
+
+
+// ======================================
+// CONSTRUÇÃO DOS CARROS 3D
+// ======================================
+
+function createCar(color, isPlayer = false) {
+
+    const car = new THREE.Group();
+
+    // CARROCERIA
+
+    const body = new THREE.Mesh(
+        new THREE.BoxGeometry(2.1, 0.65, 4.1),
+        material(color, 0.35)
+    );
+
+    body.position.y = 0.85;
+    body.castShadow = true;
+
+    car.add(body);
+
+    // CAPÔ
+
+    const hood = new THREE.Mesh(
+        new THREE.BoxGeometry(1.9, 0.25, 1.25),
+        material(color, 0.35)
+    );
+
+    hood.position.set(0, 1.15, -1.15);
+
+    car.add(hood);
+
+    // TETO
+
+    const roof = new THREE.Mesh(
+        new THREE.BoxGeometry(1.55, 0.75, 1.9),
+        material(isPlayer ? 0x168b68 : 0x173e50, 0.25)
+    );
+
+    roof.position.set(0, 1.5, 0.2);
+
+    car.add(roof);
+
+    // PARA-BRISA
+
+    const windshield = new THREE.Mesh(
+        new THREE.BoxGeometry(1.45, 0.55, 0.08),
+        new THREE.MeshStandardMaterial({
+            color: 0x83c9e8,
+            metalness: 0.2,
+            roughness: 0.2
+        })
+    );
+
+    windshield.position.set(0, 1.52, -0.78);
+    windshield.rotation.x = -0.25;
+
+    car.add(windshield);
+
+    // RODAS
+
+    const wheelGeometry = new THREE.CylinderGeometry(
+        0.48, 0.48, 0.35, 24
+    );
+
+    const wheelMat = material(0x17191c);
+
+    const wheelPositions = [
+        [-1.05, 0.5, -1.25],
+        [1.05, 0.5, -1.25],
+        [-1.05, 0.5, 1.25],
+        [1.05, 0.5, 1.25]
+    ];
+
+    const wheels = [];
+
+    wheelPositions.forEach(pos => {
+
+        const wheel = new THREE.Mesh(
+            wheelGeometry,
+            wheelMat
+        );
+
+        wheel.rotation.z = Math.PI / 2;
+
+        wheel.position.set(...pos);
+
+        wheel.castShadow = true;
+
+        car.add(wheel);
+
+        wheels.push(wheel);
+
+    });
+
+    // FARÓIS
+
+    const lightMat = new THREE.MeshBasicMaterial({
+        color: 0xfff0a0
+    });
+
+    for (let side of [-1, 1]) {
+
+        const light = new THREE.Mesh(
+            new THREE.BoxGeometry(0.45, 0.2, 0.08),
+            lightMat
+        );
+
+        light.position.set(
+            side * 0.65,
+            0.95,
+            -2.08
+        );
+
+        car.add(light);
+
+    }
+
+    // LANTERNAS
+
+    for (let side of [-1, 1]) {
+
+        const tail = new THREE.Mesh(
+            new THREE.BoxGeometry(0.45, 0.2, 0.08),
+            new THREE.MeshBasicMaterial({
+                color: 0xff2525
+            })
+        );
+
+        tail.position.set(
+            side * 0.65,
+            0.95,
+            2.08
+        );
+
+        car.add(tail);
+
+    }
+
+    // AEROFÓLIO
+
+    if (isPlayer) {
+
+        const spoiler = new THREE.Mesh(
+            new THREE.BoxGeometry(2.5, 0.12, 0.3),
+            material(0xffd447)
+        );
+
+        spoiler.position.set(0, 1.65, 1.7);
+
+        car.add(spoiler);
+
+    }
+
+    car.userData.wheels = wheels;
+
+    return car;
+
+}
+
+
+// ======================================
+// CARRO DO JOGADOR
+// ======================================
+
+const player = createCar(0x29d98b, true);
+
+player.position.set(0, 0, 0);
+
+scene.add(player);
+
+
+// ======================================
+// TRÁFEGO
+// ======================================
+
+let traffic = [];
+
+const trafficColors = [
+    0xff922e,
+    0x248bdb,
+    0xffd447,
+    0xe84b42,
+    0xffffff
+];
+
+function spawnTraffic() {
+
+    const lanes = [-5.5, 0, 5.5];
+
+    const car = createCar(
+        trafficColors[
+            Math.floor(Math.random() * trafficColors.length)
+        ]
+    );
+
+    car.position.set(
+        lanes[Math.floor(Math.random() * lanes.length)],
+        0,
+        -120
+    );
+
+    scene.add(car);
+
+    traffic.push({
+        mesh: car,
+        speed: 0.7 + Math.random() * 0.5
+    });
+
+}
+
+
+
+// ======================================
+// SISTEMA DE ÁUDIO (Web Audio API)
+// Os sons são sintetizados pelo navegador.
+// O áudio começa após o primeiro clique do jogador.
+// ======================================
+
+let audioContext = null;
+let masterGain = null;
+let engineGain = null;
+let engineOsc = null;
+let engineHarmonic = null;
+let engineFilter = null;
+let windGain = null;
+let windSource = null;
+let soundEnabled = true;
+
+function initAudio() {
+    if (audioContext) {
+        if (audioContext.state === "suspended") audioContext.resume();
+        return;
+    }
+
+    const AudioCtx = window.AudioContext || window.webkitAudioContext;
+    if (!AudioCtx) {
+        document.getElementById("soundBtn").textContent = "ÁUDIO INDISPONÍVEL";
+        return;
+    }
+
+    audioContext = new AudioCtx();
+    masterGain = audioContext.createGain();
+    masterGain.gain.value = soundEnabled ? 0.7 : 0;
+    masterGain.connect(audioContext.destination);
+
+    // Motor: duas camadas de osciladores filtradas.
+    engineOsc = audioContext.createOscillator();
+    engineOsc.type = "sawtooth";
+    engineOsc.frequency.value = 55;
+
+    engineHarmonic = audioContext.createOscillator();
+    engineHarmonic.type = "triangle";
+    engineHarmonic.frequency.value = 110;
+
+    engineFilter = audioContext.createBiquadFilter();
+    engineFilter.type = "lowpass";
+    engineFilter.frequency.value = 350;
+
+    engineGain = audioContext.createGain();
+    engineGain.gain.value = 0.0001;
+
+    engineOsc.connect(engineFilter);
+    engineHarmonic.connect(engineFilter);
+    engineFilter.connect(engineGain);
+    engineGain.connect(masterGain);
+
+    engineOsc.start();
+    engineHarmonic.start();
+
+    // Ruído suave de vento/rodagem em loop.
+    const bufferSize = audioContext.sampleRate * 2;
+    const noiseBuffer = audioContext.createBuffer(
+        1, bufferSize, audioContext.sampleRate
+    );
+    const channel = noiseBuffer.getChannelData(0);
+
+    for (let i = 0; i < bufferSize; i++) {
+        channel[i] = (Math.random() * 2 - 1) * 0.35;
+    }
+
+    windSource = audioContext.createBufferSource();
+    windSource.buffer = noiseBuffer;
+    windSource.loop = true;
+
+    const windFilter = audioContext.createBiquadFilter();
+    windFilter.type = "lowpass";
+    windFilter.frequency.value = 500;
+
+    windGain = audioContext.createGain();
+    windGain.gain.value = 0;
+
+    windSource.connect(windFilter);
+    windFilter.connect(windGain);
+    windGain.connect(masterGain);
+    windSource.start();
+}
+
+function updateEngineSound() {
+    if (!audioContext || !engineOsc || !soundEnabled) return;
+
+    const now = audioContext.currentTime;
+    const speedRatio = Math.max(0, Math.min(1, speed / maxSpeed));
+
+    engineOsc.frequency.setTargetAtTime(
+        48 + speedRatio * 125, now, 0.08
+    );
+    engineHarmonic.frequency.setTargetAtTime(
+        96 + speedRatio * 250, now, 0.08
+    );
+    engineFilter.frequency.setTargetAtTime(
+        280 + speedRatio * 1100, now, 0.1
+    );
+
+    const engineVolume = running ? 0.035 + speedRatio * 0.105 : 0.0001;
+    engineGain.gain.setTargetAtTime(engineVolume, now, 0.12);
+
+    if (windGain) {
+        windGain.gain.setTargetAtTime(
+            running ? speedRatio * 0.055 : 0, now, 0.2
+        );
+    }
+}
+
+function playTone(frequency, duration, type = "sine", volume = 0.12) {
+    if (!audioContext || !soundEnabled || !masterGain) return;
+
+    const now = audioContext.currentTime;
+    const oscillator = audioContext.createOscillator();
+    const gain = audioContext.createGain();
+
+    oscillator.type = type;
+    oscillator.frequency.setValueAtTime(frequency, now);
+    oscillator.frequency.exponentialRampToValueAtTime(
+        Math.max(35, frequency * 0.55), now + duration
+    );
+
+    gain.gain.setValueAtTime(volume, now);
+    gain.gain.exponentialRampToValueAtTime(0.001, now + duration);
+
+    oscillator.connect(gain);
+    gain.connect(masterGain);
+    oscillator.start(now);
+    oscillator.stop(now + duration + 0.03);
+}
+
+function playStartSound() {
+    playTone(440, 0.16, "triangle", 0.10);
+    window.setTimeout(() => playTone(660, 0.22, "triangle", 0.10), 150);
+}
+
+function playCrashSound() {
+    if (!audioContext || !soundEnabled) return;
+
+    const now = audioContext.currentTime;
+    const oscillator = audioContext.createOscillator();
+    const gain = audioContext.createGain();
+
+    oscillator.type = "sawtooth";
+    oscillator.frequency.setValueAtTime(125, now);
+    oscillator.frequency.exponentialRampToValueAtTime(38, now + 0.55);
+
+    gain.gain.setValueAtTime(0.22, now);
+    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.58);
+
+    oscillator.connect(gain);
+    gain.connect(masterGain);
+    oscillator.start(now);
+    oscillator.stop(now + 0.6);
+}
+
+function toggleSound() {
+    soundEnabled = !soundEnabled;
+
+    const button = document.getElementById("soundBtn");
+    button.textContent = soundEnabled ? "🔊 SOM: LIGADO" : "🔇 SOM: DESLIGADO";
+
+    if (soundEnabled) {
+        initAudio();
+        if (audioContext && masterGain) {
+            masterGain.gain.setTargetAtTime(0.7, audioContext.currentTime, 0.04);
+        }
+    } else if (audioContext && masterGain) {
+        masterGain.gain.setTargetAtTime(0, audioContext.currentTime, 0.04);
+    }
+}
+
+
+// ======================================
+// VARIÁVEIS DO JOGO
+// ======================================
+
+let running = false;
+
+let speed = 0;
+let distance = 0;
+let score = 0;
+
+let spawnTimer = 0;
+let lastTime = 0;
+
+let keys = {};
+
+const maxSpeed = 230;
+
+
+// ======================================
+// HUD
+// ======================================
+
+function updateHUD() {
+
+    document.getElementById("speed").textContent =
+        Math.round(speed) + " km/h";
+
+    document.getElementById("distance").textContent =
+        distance.toFixed(1) + " km";
+
+    document.getElementById("score").textContent =
+        score;
+
+}
+
+
+// ======================================
+// ATUALIZAÇÃO DO JOGO
+// ======================================
+
+function update(dt) {
+
+    // ACELERAÇÃO
+
+    if (keys.ArrowUp) {
+        speed += 110 * dt;
+    } else {
+        speed -= 12 * dt;
+    }
+
+    // FRENAGEM
+
+    if (keys.ArrowDown) {
+        speed -= 180 * dt;
+    }
+
+    speed = Math.max(0, Math.min(maxSpeed, speed));
+
+    // MOVIMENTO LATERAL
+
+    const steering = 9 * dt * (0.4 + speed / maxSpeed);
+
+    if (keys.ArrowLeft) {
+        player.position.x -= steering;
+    }
+
+    if (keys.ArrowRight) {
+        player.position.x += steering;
+    }
+
+    player.position.x = THREE.MathUtils.clamp(
+        player.position.x,
+        -8,
+        8
+    );
+
+    // INCLINAÇÃO DO CARRO
+
+    player.rotation.z = THREE.MathUtils.lerp(
+        player.rotation.z,
+        keys.ArrowLeft ? 0.13 :
+        keys.ArrowRight ? -0.13 : 0,
+        5 * dt
+    );
+
+    // DISTÂNCIA
+
+    distance += speed * dt / 3600;
+
+    score = Math.floor(distance * 100);
+
+    // RODAS
+
+    player.userData.wheels.forEach(wheel => {
+        wheel.rotation.x += speed * dt * 0.12;
+    });
+
+    // FAIXAS DA PISTA
+
+    laneMarkers.forEach(marker => {
+
+        marker.position.z += speed * dt * 0.65;
+
+        if (marker.position.z > 15) {
+            marker.position.z -= 490;
+        }
+
+    });
+
+    // ÁRVORES
+
+    scenery.forEach(tree => {
+
+        tree.position.z += speed * dt * 0.65;
+
+        if (tree.position.z > 15) {
+            tree.position.z -= 455;
+        }
+
+    });
+
+    // CRIAR TRÁFEGO
+
+    spawnTimer += dt;
+
+    if (spawnTimer > Math.max(0.8, 2.5 - speed / 150)) {
+
+        spawnTraffic();
+
+        spawnTimer = 0;
+
+    }
+
+    // MOVIMENTAR TRÁFEGO
+
+    traffic.forEach(car => {
+
+        car.mesh.position.z +=
+            speed * dt * car.speed * 0.65;
+
+        car.mesh.userData.wheels.forEach(wheel => {
+            wheel.rotation.x += speed * dt * 0.08;
+        });
+
+        // COLISÃO
+
+        const dx = Math.abs(
+            player.position.x - car.mesh.position.x
+        );
+
+        const dz = Math.abs(
+            car.mesh.position.z
+        );
+
+        if (dx < 2.5 && dz < 3.5) {
+            crash();
+        }
+
+    });
+
+    // REMOVER CARROS ULTRAPASSADOS
+
+    traffic = traffic.filter(car => {
+
+        if (car.mesh.position.z > 20) {
+
+            scene.remove(car.mesh);
+
+            return false;
+
+        }
+
+        return true;
+
+    });
+
+    // VELOCIDADE FORA DA PISTA
+
+    if (Math.abs(player.position.x) > 7) {
+        speed = Math.max(0, speed - 60 * dt);
+    }
+
+    // CÂMERA SEGUINDO O CARRO
+
+    camera.position.x = THREE.MathUtils.lerp(
+        camera.position.x,
+        player.position.x * 0.35,
+        3 * dt
+    );
+
+    camera.lookAt(
+        player.position.x * 0.2,
+        1,
+        -14
+    );
+
+    updateHUD();
+    updateEngineSound();
+
+}
+
+
+// ======================================
+// COLISÃO
+// ======================================
+
+function crash() {
+
+    if (!running) return;
+
+    running = false;
+
+    speed = 0;
+    playCrashSound();
+    updateEngineSound();
+
+    document.getElementById("overlay").style.display = "flex";
+
+    document.querySelector(".menu h1").textContent =
+        "💥 FIM DE JOGO";
+
+    document.querySelector(".menu p").innerHTML =
+        "Você sofreu uma colisão!<br>Distância: " +
+        distance.toFixed(1) + " km<br>Pontuação: " + score;
+
+    document.getElementById("startBtn").textContent =
+        "TENTAR NOVAMENTE";
+
+}
+
+
+// ======================================
+// REINICIAR JOGO
+// ======================================
+
+function startGame() {
+
+    initAudio();
+    if (audioContext && soundEnabled && masterGain) {
+        masterGain.gain.setTargetAtTime(0.7, audioContext.currentTime, 0.04);
+    }
+    playStartSound();
+
+    speed = 0;
+    distance = 0;
+    score = 0;
+
+    player.position.set(0, 0, 0);
+
+    player.rotation.set(0, 0, 0);
+
+    traffic.forEach(car => {
+        scene.remove(car.mesh);
+    });
+
+    traffic = [];
+
+    spawnTimer = 0;
+
+    keys = {};
+
+    camera.position.set(0, 5, 11);
+
+    updateHUD();
+
+    document.getElementById("overlay").style.display =
+        "none";
+
+    document.querySelector(".menu h1").textContent =
+        "🏎️ HORIZON 3D";
+
+    document.querySelector(".menu p").innerHTML =
+        "Prepare-se para uma experiência de corrida tridimensional!<br>Desvie dos carros e conquiste a estrada.";
+
+    running = true;
+
+    lastTime = performance.now();
+
+}
+
+
+// ======================================
+// TECLADO
+// ======================================
+
+document.addEventListener("keydown", e => {
+
+    if ([
+        "ArrowUp",
+        "ArrowDown",
+        "ArrowLeft",
+        "ArrowRight"
+    ].includes(e.key)) {
+
+        e.preventDefault();
+
+    }
+
+    if (running) {
+        keys[e.key] = true;
+    }
+
+});
+
+document.addEventListener("keyup", e => {
+
+    keys[e.key] = false;
+
+});
+
+window.addEventListener("blur", () => {
+    keys = {};
+});
+// ======================================
+// CONTROLES TOUCH PARA CELULAR
+// ======================================
+
+function setupTouchButton(buttonId, key) {
+
+    const button = document.getElementById(buttonId);
+
+    button.addEventListener("pointerdown", (e) => {
+        e.preventDefault();
+
+        if (!running) return;
+
+        keys[key] = true;
+        button.setPointerCapture(e.pointerId);
+    });
+
+    function releaseKey(e) {
+        e.preventDefault();
+        keys[key] = false;
+    }
+
+    button.addEventListener("pointerup", releaseKey);
+    button.addEventListener("pointercancel", releaseKey);
+    button.addEventListener("lostpointercapture", () => {
+        keys[key] = false;
+    });
+}
+
+document.addEventListener("DOMContentLoaded", () => {
+    setupTouchButton("leftBtn", "ArrowLeft");
+    setupTouchButton("rightBtn", "ArrowRight");
+    setupTouchButton("accelerateBtn", "ArrowUp");
+    setupTouchButton("brakeBtn", "ArrowDown");
+});
+
+// ======================================
+// ANIMAÇÃO
+// ======================================
+
+function animate(timestamp) {
+
+    requestAnimationFrame(animate);
+
+    if (running) {
+
+        const dt = Math.min(
+            (timestamp - lastTime) / 1000,
+            0.04
+        );
+
+        lastTime = timestamp;
+
+        update(dt);
+
+    }
+
+    renderer.render(scene, camera);
+
+}
+
+
+// ======================================
+// REDIMENSIONAR TELA
+// ======================================
+
+window.addEventListener("resize", () => {
+
+    camera.aspect = window.innerWidth / window.innerHeight;
+
+    camera.updateProjectionMatrix();
+
+    renderer.setSize(
+        window.innerWidth,
+        window.innerHeight
+    );
+
+});
+
+
+// ======================================
+// BOTÃO INICIAR
+// ======================================
+
+document.getElementById("startBtn")
+    .addEventListener("click", startGame);
+
+document.getElementById("soundBtn")
+    .addEventListener("click", toggleSound);
+
+
+// INICIAR RENDERIZAÇÃO
+
+updateHUD();
+
+animate(0);
+
+</script>
+
+
+<div id="mobileControls">
+    <div class="steering">
+        <button id="leftBtn">⬅️</button>
+        <button id="rightBtn">➡️</button>
+    </div>
+
+    <div class="pedals">
+        <button id="accelerateBtn">⬆️<small>ACELERAR</small></button>
+        <button id="brakeBtn">⬇️<small>FREAR</small></button>
+    </div>
+
+</div>
+    
+
+</body>
+</html>
